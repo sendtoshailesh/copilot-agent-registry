@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/sendtoshailesh/copilot-agent-registry/schema/agent-manifest.schema.json",
+  "title": "Copilot Agent Manifest",
+  "description": "Schema for GitHub Copilot custom agent registry manifest",
+  "type": "object",
+  "required": ["name", "version", "description", "agent"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique agent identifier (kebab-case)",
+      "examples": ["solution-architect", "qa-engineer", "sdlc-orchestrator"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$",
+      "description": "Semantic version (e.g., 1.0.0, 1.2.3-beta.1)"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Human-readable description of what this agent does"
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "github": { "type": "string", "description": "GitHub username" }
+      },
+      "required": ["name"]
+    },
+    "license": {
+      "type": "string",
+      "default": "MIT",
+      "description": "SPDX license identifier"
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri",
+      "description": "Source repository URL"
+    },
+    "agent": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Path to the .agent.md file relative to manifest",
+          "examples": [".github/agents/solution-architect.agent.md"]
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["vscode", "copilot-cli", "cloud-agent", "jetbrains"]
+          },
+          "default": ["vscode", "copilot-cli"],
+          "description": "Supported GitHub Copilot environments"
+        },
+        "model": {
+          "type": "string",
+          "description": "Recommended model (e.g., claude-sonnet-4, gpt-4.1)",
+          "examples": ["claude-sonnet-4", "gpt-4.1"]
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "sdlc",
+          "code-generation",
+          "code-review",
+          "testing",
+          "documentation",
+          "architecture",
+          "devops",
+          "security",
+          "data-engineering",
+          "frontend",
+          "backend",
+          "database",
+          "infrastructure",
+          "planning",
+          "research",
+          "debugging",
+          "refactoring",
+          "migration",
+          "observability",
+          "compliance",
+          "other"
+        ]
+      },
+      "description": "Agent categories for discovery"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form tags for search (e.g., java, insurance, sprint-planning)"
+    },
+    "domain": {
+      "type": "object",
+      "properties": {
+        "industry": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Target industries (e.g., insurance, fintech, healthcare)"
+        },
+        "techStack": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Compatible tech stacks (e.g., java, nodejs, rust, go, kotlin, swift)"
+        },
+        "sdlcPhase": {
+          "type": "string",
+          "enum": ["requirements", "design", "tech-exploration", "architecture", "planning", "development", "testing", "deployment", "operations", "cross-cutting"],
+          "description": "Primary SDLC phase this agent supports"
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "description": "Relative path to SKILL.md" },
+              "name": { "type": "string" },
+              "required": { "type": "boolean", "default": true }
+            }
+          },
+          "description": "Required skills for this agent"
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "description": "Path to .instructions.md file" },
+              "scope": { "type": "string", "description": "Glob pattern for file scope" }
+            }
+          },
+          "description": "Instruction files this agent depends on"
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "required": { "type": "boolean", "default": false }
+            }
+          },
+          "description": "MCP servers this agent uses"
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string" },
+              "trigger": { "type": "string", "enum": ["pre-agent", "post-agent", "on-error"] }
+            }
+          }
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "description": "Registry name of dependent agent" },
+              "version": { "type": "string", "description": "Semver range" },
+              "role": { "type": "string", "description": "How this agent is used (e.g., companion, orchestrated)" }
+            }
+          },
+          "description": "Other agents this agent depends on or orchestrates"
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string", "enum": ["string", "number", "boolean", "enum"] },
+          "description": { "type": "string" },
+          "default": {},
+          "enum": { "type": "array", "items": { "type": "string" } },
+          "required": { "type": "boolean", "default": false }
+        }
+      },
+      "description": "Configurable parameters for template-based agents"
+    },
+    "quality": {
+      "type": "object",
+      "description": "Quality scores from evaluation engine (auto-populated)",
+      "properties": {
+        "overallScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "taskCompletionRate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "outputConsistency": { "type": "number", "minimum": 0, "maximum": 100 },
+        "tokenEfficiency": { "type": "number", "minimum": 0, "maximum": 100 },
+        "securityScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "lastEvaluated": { "type": "string", "format": "date-time" },
+        "benchmarkSuite": { "type": "string" },
+        "evaluationCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bundle": {
+      "type": "object",
+      "description": "Bundle definition for multi-agent packages",
+      "properties": {
+        "isBundle": { "type": "boolean", "default": false },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "order": { "type": "integer" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

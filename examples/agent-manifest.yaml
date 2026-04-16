@@ -1,0 +1,90 @@
+name: sdlc-orchestrator
+version: 0.1.0
+description: Orchestrates the full SDLC pipeline, coordinating handoffs between phase-specific agents
+
+author:
+  name: Shailesh Mishra
+  github: sendtoshailesh
+
+license: MIT
+repository: https://github.com/sendtoshailesh/agentic-workshop-template
+
+agent:
+  file: .github/agents/sdlc-orchestrator.agent.md
+  compatibility:
+    - vscode
+    - copilot-cli
+
+categories:
+  - sdlc
+  - planning
+
+tags:
+  - sdlc
+  - orchestrator
+  - workshop
+  - insurance
+
+domain:
+  industry:
+    - insurance
+    - fintech
+  techStack:
+    - nodejs
+    - java
+  sdlcPhase: cross-cutting
+
+dependencies:
+  skills:
+    - path: .github/skills/sdlc-memory-management/SKILL.md
+      name: sdlc-memory-management
+  instructions:
+    - path: .github/instructions/sdlc-companion-agents.instructions.md
+    - path: .github/instructions/sdlc-memory.instructions.md
+  hooks:
+    - path: .github/hooks/sdlc-memory/memory-load.sh
+      trigger: pre-agent
+    - path: .github/hooks/sdlc-memory/memory-save.sh
+      trigger: post-agent
+  agents:
+    - name: brd-analyst
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: product-analyst
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: solution-architect
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: sprint-planner
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: dev-lead
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: qa-engineer
+      version: ">=0.1.0"
+      role: orchestrated
+    - name: release-manager
+      version: ">=0.1.0"
+      role: orchestrated
+
+bundle:
+  isBundle: true
+  agents:
+    - name: brd-analyst
+      order: 1
+    - name: product-analyst
+      order: 2
+    - name: tech-explorer
+      order: 3
+    - name: solution-architect
+      order: 4
+    - name: sprint-planner
+      order: 5
+    - name: dev-lead
+      order: 6
+    - name: qa-engineer
+      order: 7
+    - name: release-manager
+      order: 8
